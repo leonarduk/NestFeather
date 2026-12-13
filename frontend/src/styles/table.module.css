@@ -1,0 +1,211 @@
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* position: relative makes the wrapper the containing block for absolutely
+   positioned cell content (e.g. .sr-only loading text), which would otherwise
+   escape the clip and widen the whole page (#11857). */
+.scrollContainer {
+  position: relative;
+  max-height: min(70vh, 48rem);
+  max-width: 100%;
+  overflow: auto;
+  scrollbar-color: rgba(71, 85, 105, 0.8) rgba(148, 163, 184, 0.2);
+  scrollbar-gutter: stable;
+}
+
+.topScrollbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  height: 16px;
+  background: inherit;
+  scrollbar-color: rgba(71, 85, 105, 0.8) rgba(148, 163, 184, 0.2);
+  scrollbar-gutter: stable;
+}
+
+.topScrollbarContent {
+  height: 1px;
+}
+
+.topScrollbarHidden {
+  height: 0;
+  scrollbar-gutter: auto;
+}
+
+.hasMoreColumns {
+  box-shadow: inset -14px 0 12px -14px rgba(15, 23, 42, 0.85);
+}
+
+/* Visible text cue alongside the edge shadow that more columns sit off-screen
+   to the right (#7814). */
+.moreColumnsHint {
+  margin: 0 0 0.25rem;
+  text-align: right;
+  font-size: 0.75rem;
+  color: var(--surface-muted-color, #64748b);
+}
+
+/* Stick the whole <thead> rather than each <th> (#8532). The
+   background must be opaque — `inherit` resolved to transparent, letting
+   scrolled rows and group labels show through. Sticky positioning keeps the
+   thead in flow, so its measured height (virtualizer scrollMargin) is
+   unchanged. */
+.table thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background-color: var(--surface-card-bg);
+  box-shadow: inset 0 -1px 0 var(--surface-card-border);
+}
+
+.table thead th {
+  background-color: var(--surface-card-bg);
+}
+
+.cell {
+  padding: 4px 6px;
+  line-height: 1.25;
+  vertical-align: middle;
+}
+
+.cell svg {
+  display: block;
+}
+
+.name {
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trend {
+  width: 5rem;
+  min-width: 5rem;
+  max-width: 5rem;
+}
+
+.right {
+  text-align: right;
+}
+
+.center {
+  text-align: center;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.selected {
+  background-color: rgba(59, 130, 246, 0.16);
+  box-shadow: inset 3px 0 0 #3b82f6;
+}
+
+.badge {
+  margin-left: 0.25rem;
+  background-color: #444;
+  color: white;
+  border-radius: 4px;
+  padding: 0 4px;
+  font-size: 0.75rem;
+}
+
+/* Explicit "no data" state — distinguishable from a bare "—" placeholder,
+   which can otherwise look indistinguishable from a loading/bug state. */
+.notApplicable {
+  color: var(--surface-muted-color, #888);
+  font-style: italic;
+  cursor: help;
+}
+
+.groupSection {
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.groupRow {
+  background-color: rgba(0, 0, 0, 0.02);
+}
+
+.groupCell {
+  font-weight: 600;
+  text-align: left;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.groupCell.right {
+  text-align: right;
+}
+
+.groupToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+}
+
+.groupToggle:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.groupToggleIcon {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.groupCount {
+  font-size: 0.85rem;
+  /* Theme-aware muted text: #bbb on dark / #555 on light both clear
+     WCAG AA 4.5:1 against the page and card backgrounds (#8532). */
+  color: var(--surface-muted-color);
+}
+
+.groupAction {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.groupActionSelect {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 768px) {
+  .scrollContainer {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table {
+    /* Keep native table layout so virtual spacer rows contribute only their
+       requested height. The scroll container already clips wide columns. */
+    min-width: 100%;
+    width: max-content;
+  }
+
+  .table thead,
+  .table tbody,
+  .table tr {
+    white-space: nowrap;
+  }
+
+  .cell {
+    padding: 2px 4px;
+  }
+}

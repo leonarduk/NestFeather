@@ -1,0 +1,45 @@
+import { expect, test, type Page, type Route } from '@playwright/test';
+import { applyAuth as applyAuthToken } from './support/smokeFixtures';
+
+const baseUrl = process.env.SMOKE_URL ?? 'http://localhost:2568';
+const authToken = process.env.SMOKE_AUTH_TOKEN ?? process.env.TEST_ID_TOKEN ?? null;
+
+const applyAuth = (page: Page) => applyAuthToken(page, authToken);
+
+test.describe('config bootstrap regression', () => {
+  test('shows the route marker after retrying config load', async ({ page }) => {
+    await applyAuth(page);
+
+    const rootUrl = new URL('/', baseUrl).toString();
+    let attempt = 0;
+
+    const handler = async (route: Route) => {
+      attempt += 1;
+      if (attempt === 1) {
+        await route.abort('failed');
+        return;
+      }
+
+      await page.unroute('**/config', handler);
+      try {
+        await route.continue();
+      } catch (error) {
+        if (!(error instanceof Error) || !/already handled/i.test(error.message)) {
+          throw error;
+        }
+      }
+    };
+
+    await page.route('**/config', handler);
+
+    await page.goto(rootUrl);
+
+    await expect.poll(() => attempt).toBeGreaterThan(1);
+
+    const marker = page.locator(
+      '[data-route-marker="active"], [data-testid="active-route-marker"]',
+    );
+    await expect(marker).toHaveAttribute('data-mode', 'group');
+    await expect(marker).toHaveAttribute('data-pathname', '/');
+  });
+});

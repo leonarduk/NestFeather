@@ -1,0 +1,141 @@
+paths:
+  repo_root: .
+  data_root: data
+  accounts_root: accounts
+  prices_json: prices/latest_prices.json
+  timeseries_cache_base: timeseries
+  portfolio_xml_path: portfolio/investments.xml
+  transactions_output_root: accounts
+  log_config: backend/logging.ini
+auth:
+  google_auth_enabled: false
+  disable_auth: true
+  demo_identity: demo
+  smoke_identity: demo
+  local_login_email: ''
+  allowed_emails: your-email@example.com
+server:
+  app_env: local
+  uvicorn_host: 0.0.0.0
+  uvicorn_port: 6468
+  reload: true
+  rate_limit_per_minute: 6000
+  signup_rate_limit: 5/minute
+  sns_topic_arn: ''
+  telegram_bot_token: ''
+  telegram_chat_id: ''
+  # Bots this server runs on schedule itself when app_env is local (#10925;
+  # docs/bots.md). Price/dividend refresh by default; add e.g. trading-agent
+  # to send its Telegram alerts on schedule too. [] schedules nothing.
+  local_bot_schedule:
+  - price-refresh
+  - dividend-refresh
+  cors:
+    local:
+    - http://localhost:3000
+    - http://localhost:2568
+    production:
+    - https://app.nestfeather.example
+market_data:
+  offline_mode: true   # showcase default: no price-feed calls until you set false
+  fx_proxy_url: ''
+  alpha_vantage_enabled: false
+  alpha_vantage_key: ''
+  fundamentals_cache_ttl_seconds: 86400
+  stooq_timeout: 10
+  stooq_requests_per_minute: 60
+  # Daily news request budgets, each spent only when that provider is actually
+  # called. news_requests_per_day is AlphaVantage's (its free tier allows 25).
+  news_requests_per_day: 25
+  default_sector_region: US
+  yahoo_news_endpoint: https://query1.finance.yahoo.com/v1/finance/search
+  yahoo_news_key: ''
+  yahoo_news_requests_per_day: 500
+  google_news_endpoint: https://news.google.com/rss/search
+  google_news_key: ''
+  google_news_requests_per_day: 500
+trading:
+  max_trades_per_month: 20
+  hold_days_min: 30
+  risk_free_rate: 0.04
+  report_benchmark: VWRL.L
+  skip_snapshot_warm: false
+  snapshot_warm_days: 30
+  approval_valid_days: 2
+  approval_exempt_types: ETF
+  approval_exempt_tickers: ''
+  trading_agent:
+    rsi_buy: 30
+    rsi_sell: 70
+    ma_short_window: 20
+    ma_long_window: 50
+    min_sharpe: null
+    max_volatility: null
+ui:
+  enable_family_mvp: false
+  enable_compliance_workflows: false
+  enable_advanced_analytics: false
+  enable_reporting_extended: false
+  enable_data_quality_admin: true
+  relative_view_enabled: false
+  theme: system
+  data_stale_after_days: 45
+  tabs:
+    movers: true
+    group: true
+    market: true
+    instrument: true
+    owner: true
+    performance: true
+    transactions: true
+    dividends: true
+    riskreturn: true
+    tradingcosts: true
+    cashdrag: true
+    screener: true
+    trading: true
+    timeseries: true
+    watchlist: true
+    allocation: true
+    rebalance: true
+    instrumentadmin: true
+    dataadmin: true
+    dataexplorer: true
+    virtual: true
+    support: true
+    settings: true
+    profile: true
+    pension: true
+    reports: true
+    scenario: true
+    alerts: true
+    alertsettings: true
+    taxtools: true
+    trail: true
+    trade-compliance: true
+    logs: true
+    plot: true
+    dataquality: true
+    datasources: true
+    awscosts: true
+    help: true
+    research: true
+base_currency: GBP
+trading_agent:
+  rsi_buy: 30
+  rsi_sell: 70
+  rsi_window: 14
+  ma_short_window: 20
+  ma_long_window: 50
+  pe_max: null
+  de_max: null
+  min_sharpe: null
+  max_volatility: null
+# Holding trend-watch detector (#10476); see backend/config.py TrendWatchConfig.
+trend_watch:
+  min_signals: 2
+  min_new_signals: 1
+  max_investigated: 5
+  max_tool_calls: 8
+cors_origins: http://localhost:3000,http://localhost:2568
+mcp_github_repo: leonarduk/NestFeather

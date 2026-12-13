@@ -1,0 +1,22 @@
+{
+  "name": "nestfeather-desktop",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "main": "main.js",
+  "description": "Electron desktop installer wrapping the NestFeather local app",
+  "scripts": {
+    "build": "node build.mjs",
+    "package:win": "electron-builder --win nsis --config electron-builder.yml --publish never",
+    "test": "node --test updater.test.mjs release-assets.test.mjs publish.test.mjs publish-args.test.mjs preload.test.mjs backend_paths.test.mjs user_data.test.mjs startup_failure.test.mjs startup_sequence.test.mjs check_asar.test.mjs python_command.test.mjs appx_assets.test.mjs build_targets.test.mjs",
+    "release:upload": "node publish.mjs"
+  },
+  "devDependencies": {
+    "@electron/asar": "^3.4.1",
+    "electron": "^45.0.0",
+    "electron-builder": "^26.15.3"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}

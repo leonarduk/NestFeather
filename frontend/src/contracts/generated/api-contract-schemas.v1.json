@@ -1,0 +1,1365 @@
+{
+  "version": "v1",
+  "endpoints": {
+    "config": {
+      "path": "/config",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "app_env": {
+            "type": "string"
+          },
+          "theme": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tabs": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "boolean"
+            }
+          },
+          "relative_view_enabled": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "google_auth_enabled": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "google_client_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "disable_auth": {
+            "type": "boolean"
+          },
+          "allowed_emails": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "local_login_email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "disabled_tabs": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "app_env",
+          "theme",
+          "tabs",
+          "relative_view_enabled",
+          "google_auth_enabled",
+          "google_client_id",
+          "disable_auth",
+          "allowed_emails",
+          "local_login_email"
+        ],
+        "additionalProperties": {}
+      }
+    },
+    "owners": {
+      "path": "/owners",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "owner": {
+              "type": "string"
+            },
+            "full_name": {
+              "type": "string"
+            },
+            "accounts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "account_labels": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "closed_accounts": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "email": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "has_transactions_artifact": {
+              "type": "boolean"
+            },
+            "is_child": {
+              "type": "boolean"
+            },
+            "is_primary": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "owner",
+            "full_name",
+            "accounts",
+            "has_transactions_artifact"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "groups": {
+      "path": "/groups",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "slug": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "members": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "slug",
+            "name",
+            "members"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "groupPortfolio": {
+      "path": "/portfolio-group/all",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "as_of": {
+            "type": "string"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "total_value_estimate_gbp": {
+            "type": "number"
+          },
+          "total_value_estimate_currency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "trades_this_month": {
+            "type": "number"
+          },
+          "trades_remaining": {
+            "type": "number"
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "owner": {
+                  "type": "string"
+                },
+                "account_type": {
+                  "type": "string"
+                },
+                "display_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "isa_kind": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "interest_rate": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "interest_day": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "provider_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "closed_date": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "balance_checked": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "last_updated": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "value_estimate_gbp": {
+                  "type": "number"
+                },
+                "value_estimate_currency": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "holdings": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "ticker": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "currency": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "units": {
+                        "type": "number"
+                      },
+                      "acquired_date": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "price": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "cost_basis_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "cost_basis_currency": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "effective_cost_basis_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "effective_cost_basis_currency": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "market_value_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "market_value_currency": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "gain_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "gain_currency": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "gain_pct": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "income_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "income_estimated": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "realised_gain_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "total_return_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "total_return_pct": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "yield_pct": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "trailing_income_unknown": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "current_price_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "current_price_currency": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "last_price_date": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "last_price_time": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "is_stale": {
+                        "type": "boolean"
+                      },
+                      "latest_source": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "fx_rate_source": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "price_status": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "day_change_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "day_change_currency": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "change_1w_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "change_1m_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "change_1y_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "change_3y_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "instrument_type": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "sector": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "region": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "domicile_region": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "forward_7d_change_pct": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "forward_30d_change_pct": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "days_held": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "sell_eligible": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "sell_block_reason": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "days_until_eligible": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "next_eligible_sell_date": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "eligible_on": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "cost_basis_source": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "cost_basis_estimate_date": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "asset_class": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "sub_asset_class": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "commodity_equity": {
+                        "type": "boolean"
+                      },
+                      "ongoing_charge_pct": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "unrealised_gain_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "unrealized_gain_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "ticker",
+                      "name",
+                      "units"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "account_type",
+                "currency",
+                "value_estimate_gbp",
+                "holdings"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "members_summary": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "owner": {
+                  "type": "string"
+                },
+                "total_value_estimate_gbp": {
+                  "type": "number"
+                },
+                "total_value_estimate_currency": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "trades_this_month": {
+                  "type": "number"
+                },
+                "trades_remaining": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "owner",
+                "total_value_estimate_gbp",
+                "trades_this_month",
+                "trades_remaining"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "subtotals_by_account_type": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "as_of",
+          "members",
+          "total_value_estimate_gbp",
+          "accounts"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "portfolio": {
+      "path": "/portfolio/alice",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "owner": {
+            "type": "string"
+          },
+          "as_of": {
+            "type": "string"
+          },
+          "trades_this_month": {
+            "type": "number"
+          },
+          "trades_remaining": {
+            "type": "number"
+          },
+          "total_value_estimate_gbp": {
+            "type": "number"
+          },
+          "total_value_estimate_currency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "owner": {
+                  "type": "string"
+                },
+                "account_type": {
+                  "type": "string"
+                },
+                "display_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "isa_kind": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "interest_rate": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "interest_day": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "provider_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "closed_date": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "balance_checked": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "last_updated": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "value_estimate_gbp": {
+                  "type": "number"
+                },
+                "value_estimate_currency": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "holdings": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "ticker": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "currency": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "units": {
+                        "type": "number"
+                      },
+                      "acquired_date": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "price": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "cost_basis_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "cost_basis_currency": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "effective_cost_basis_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "effective_cost_basis_currency": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "market_value_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "market_value_currency": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "gain_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "gain_currency": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "gain_pct": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "income_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "income_estimated": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "realised_gain_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "total_return_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "total_return_pct": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "yield_pct": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "trailing_income_unknown": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "current_price_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "current_price_currency": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "last_price_date": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "last_price_time": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "is_stale": {
+                        "type": "boolean"
+                      },
+                      "latest_source": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "fx_rate_source": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "price_status": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "day_change_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "day_change_currency": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "change_1w_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "change_1m_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "change_1y_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "change_3y_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "instrument_type": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "sector": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "region": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "domicile_region": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "forward_7d_change_pct": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "forward_30d_change_pct": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "days_held": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "sell_eligible": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "sell_block_reason": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "days_until_eligible": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "next_eligible_sell_date": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "eligible_on": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "cost_basis_source": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "cost_basis_estimate_date": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "asset_class": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "sub_asset_class": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "commodity_equity": {
+                        "type": "boolean"
+                      },
+                      "ongoing_charge_pct": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "unrealised_gain_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "unrealized_gain_gbp": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "ticker",
+                      "name",
+                      "units"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "account_type",
+                "currency",
+                "value_estimate_gbp",
+                "holdings"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "owner",
+          "as_of",
+          "trades_this_month",
+          "trades_remaining",
+          "total_value_estimate_gbp",
+          "accounts"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "transactions": {
+      "path": "/transactions",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "owner": {
+              "type": "string"
+            },
+            "account": {
+              "type": "string"
+            },
+            "id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "external_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "date": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ticker": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "amount_minor": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "currency": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "security_ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "price_gbp": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "price": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "shares": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "units": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "fees": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "stamp_duty": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "fx_charge": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "comments": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reason_to_buy": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "synthetic": {
+              "default": false,
+              "type": "boolean"
+            },
+            "estimated": {
+              "type": "boolean"
+            },
+            "attribution_only": {
+              "type": "boolean"
+            },
+            "attributed_sweep": {
+              "type": "boolean"
+            },
+            "cost_estimate": {
+              "type": "boolean"
+            },
+            "generated_interest": {
+              "type": "boolean"
+            },
+            "generated_interest_rate": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "generated_interest_period": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "instrument_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "realised_gain_gbp": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "cost_basis_gbp": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "proceeds_gbp": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "unmatched_units": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "owner",
+            "account",
+            "synthetic"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  }
+}

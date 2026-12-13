@@ -1,0 +1,28 @@
+{
+  "name": "nestfeather",
+  "version": "0.0.2",
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "postcss": "^8.5.34",
+    "tsx": "^4.23.15"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
+  },
+  "scripts": {
+    "test": "cd frontend && npm test --",
+    "build:web": "cd frontend && ./build.sh",
+    "deploy:local:frontend": "bash scripts/deploy-local.sh -t frontend",
+    "deploy:local:backend": "bash scripts/deploy-local.sh -t backend",
+    "deploy:local:both": "bash scripts/deploy-local.sh -t both",
+    "deploy:local:frontend:ps": "powershell -ExecutionPolicy Bypass -File scripts/deploy-local.ps1 -Target frontend",
+    "deploy:local:backend:ps": "powershell -ExecutionPolicy Bypass -File scripts/deploy-local.ps1 -Target backend",
+    "deploy:local:both:ps": "powershell -ExecutionPolicy Bypass -File scripts/deploy-local.ps1 -Target both",
+    "smoke:test": "node node_modules/tsx/dist/cli.mjs scripts/frontend-backend-smoke.ts",
+    "smoke:test:all": "node node_modules/tsx/dist/cli.mjs scripts/smoke-all.ts",
+    "smoke:test:codex:poc": "npm --prefix frontend run smoke:codex:poc"
+  }
+}

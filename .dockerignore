@@ -1,0 +1,15 @@
+# Exclude non-backend directories from Docker build context
+node_modules/
+frontend/
+tests/
+docs/
+# Note: scripts/ is NOT excluded because backend imports from it
+*.md
+*.ps1
+*.sh
+
+.git/
+__pycache__/
+
+# nestfeather-advanced source checked out by deploy-lambda.yml; only the wheel in
+# advanced_wheels/ is used by the image (#11004)

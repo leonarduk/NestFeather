@@ -1,0 +1,42 @@
+appId: com.nestfeather.desktop
+productName: NestFeather
+artifactName: NestFeather-${version}-${arch}.${ext}
+# Writes latest.yml and app-update.yml for electron-updater (see updater.js).
+# Builds pass --publish never; publish.mjs uploads the files.
+publish:
+  provider: github
+  owner: leonarduk
+  repo: NestFeather
+  private: false
+directories:
+  output: ../release
+  buildResources: build
+files:
+  - main.js
+  - preload.cjs
+  - updater.js
+  - settings.js
+  - backend_paths.js
+  - user_data.js
+  - startup_failure.js
+  - startup_sequence.js
+  - package.json
+extraResources:
+  - from: ../frontend/dist
+    to: dist
+    filter:
+      - '**/*'
+  - from: ../dist/nestfeather-backend
+    to: backend
+    filter:
+      - '**/*'
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+nsis:
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico

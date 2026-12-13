@@ -1,0 +1,7 @@
+{
+  "name": "Commodity ETF",
+  "ticker": "COMETF.L",
+  "exchange": "L",
+  "asset_class": "commodity",
+  "sector": "Commodity"
+}

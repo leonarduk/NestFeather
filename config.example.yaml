@@ -1,0 +1,131 @@
+# File and directory paths
+paths:
+  repo_root: .                        # Base path for the repository
+  data_root: data                     # Base directory for application data
+  accounts_root: accounts             # Directory containing account files
+  prices_json: prices/latest_prices.json # Location for cached price data
+  timeseries_cache_base: timeseries   # Cache directory for time series data (TIMESERIES_CACHE_BASE overrides)
+  portfolio_xml_path: portfolio/investments.xml # Portfolio XML input file
+  transactions_output_root: accounts  # Where generated transactions are written
+  log_config: backend/logging.ini     # Logging configuration file
+
+auth:
+  google_auth_enabled: false          # Enable Google sign-in (GOOGLE_AUTH_ENABLED)
+  disable_auth: true                  # Disable all authentication checks (DISABLE_AUTH) - use only for development
+  demo_identity: steve                # Owner to assume when auth is disabled (ignored when auth is enforced)
+  smoke_identity: demo                # Owner to assume when running smoke tests (SMOKE_IDENTITY)
+  local_login_email: ""             # Email identity to assume locally when auth is disabled (LOCAL_LOGIN_EMAIL)
+  google_client_id: ""                # OAuth client id for Google auth (GOOGLE_CLIENT_ID)
+  allowed_emails:                     # Whitelisted emails (ALLOWED_EMAILS)
+    - user@example.com
+  # Shareable read-only demo link (#7402 breakdown) - config only for now,
+  # nothing reads these yet. Leave disabled until the enforcement pieces
+  # (token minting/verification, identity resolution, read-only authz gate)
+  # have merged.
+  demo_link_enabled: false            # Master kill switch for the demo link, defaults to false
+  demo_link_owner: demo                # Single owner id a demo-scoped token may read
+  demo_link_ttl_hours: 72              # TTL (hours) applied when minting a demo token
+
+server:
+  app_env: local                      # Runtime environment (APP_ENV)
+  uvicorn_host: 0.0.0.0               # Host interface for the FastAPI server
+  uvicorn_port: 6468                  # Port for the FastAPI server (MINT on a phone keypad)
+  reload: true                        # Auto-reload during development
+  rate_limit_per_minute: 6000           # Max API requests per client per minute
+  sns_topic_arn: ''                   # AWS SNS topic for alerts
+  telegram_bot_token: ""              # Telegram bot token (TELEGRAM_BOT_TOKEN)
+  telegram_chat_id: ""               # Telegram chat id (TELEGRAM_CHAT_ID)
+  # error_summary:                    # Settings for scripts/run_with_error_summary.py
+  #   default_command: ["pytest"]     # Command run when the script gets no arguments
+  cors:                               # Cross-origin settings by environment
+    local:
+      - http://localhost:3000
+      - http://localhost:2568
+    production:
+      - https://app.nestfeather.example
+    # Optional regex matched against the Origin header in addition to the lists
+    # above (CORS_ORIGIN_REGEX overrides it; empty string disables). Useful on a
+    # dev machine running several frontends, where vite walks 2568, 2569, 2570
+    # ... past whichever ports are already taken. Unset by default -- prefer the
+    # explicit lists above for anything deployed.
+    # origin_regex: '^http://(localhost|127\.0\.0\.1):(3000|2[5-9]\d{2})$'
+
+market_data:
+  offline_mode: false                 # Run without external data fetches
+  fx_proxy_url: ''                    # Optional proxy for FX rates
+  alpha_vantage_enabled: false        # Use AlphaVantage for quotes
+  alpha_vantage_key: ""              # AlphaVantage API key (ALPHA_VANTAGE_KEY)
+  fundamentals_cache_ttl_seconds: 86400 # TTL for fundamentals cache (seconds)
+  nav_max_age_days: 31                # Trust NAV older than this marks its premium/discount stale
+  nav_refresh_enabled: false          # Daily refresh of held trusts' NAVs from their managers' published NAVs (#9232)
+  nav_refresh_time: "18:30"           # When the NAV refresh runs, HH:MM Europe/London (quote it: YAML reads 18:30 as a number)
+  nav_refresh_request_interval_seconds: 2 # Minimum gap between requests to one manager's website
+  nav_refresh_cache_ttl_seconds: 3600 # How long a fetched NAV page is reused
+  stooq_timeout: 10                   # Timeout for Stooq requests (seconds)
+  stooq_requests_per_minute: 60       # Rate limit for Stooq requests
+  news_requests_per_day: 25           # Max AlphaVantage news requests per day (shared with market headlines)
+  default_sector_region: US           # Default sector region on Market Overview (global, US or UK)
+  yahoo_news_endpoint: https://query1.finance.yahoo.com/v1/finance/search
+  yahoo_news_key: ''
+  yahoo_news_requests_per_day: 500
+  google_news_endpoint: https://news.google.com/rss/search
+  google_news_key: ''
+  google_news_requests_per_day: 500
+
+trading:
+  max_trades_per_month: 20            # Max trades allowed per month
+  hold_days_min: 30                   # Minimum holding period in days
+  risk_free_rate: 0.04                # Risk-free rate used for analytics
+  skip_snapshot_warm: false           # Skip warming trading snapshots on startup
+  snapshot_warm_days: 30              # Number of days to warm snapshots when enabled
+  approval_valid_days: 2              # Approval validity period in days
+  approval_exempt_types: ETF          # Exempt security types from approvals
+  approval_exempt_tickers: ''         # Comma separated tickers exempt from approvals
+  trading_agent:                      # Parameters for automated trading agent
+    rsi_buy: 30
+    rsi_sell: 70
+    ma_short_window: 20
+    ma_long_window: 50
+    min_sharpe: null
+    max_volatility: null
+    require_advanced_checks: false         # When true, raise instead of silently
+                                       # degrading if nestfeather-advanced's
+                                       # compliance/fundamental-screen checks
+                                       # are not installed
+ui:
+  relative_view_enabled: false        # Enable relative performance views
+  theme: system                       # Default theme: light, dark, or system
+  data_stale_after_days: 45           # Dashboard flags an account not updated for longer than this
+  tabs:                               # Toggle availability of frontend tabs
+    movers: true
+    group: true
+    market: true
+    instrument: true
+    owner: true
+    performance: true
+    transactions: true
+    dividends: true
+    riskreturn: true
+    tradingcosts: true
+    cashdrag: true
+    screener: true
+    trading: true
+    timeseries: true
+    watchlist: true
+    allocation: true
+    rebalance: true
+    instrumentadmin: true
+    dataadmin: true
+    virtual: true
+    support: true
+    settings: true
+    profile: true
+    pension: true
+    reports: true
+    scenario: true
+    alerts: true
+    alertsettings: true
+    taxtools: true
+    trail: true
+    trade-compliance: true
+    logs: true
