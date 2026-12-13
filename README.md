@@ -109,3 +109,7 @@ This is a solo project built with heavy use of AI coding agents (Claude, plus au
 [PolyForm Noncommercial 1.0.0](LICENSE). You may read, run, modify and share this for noncommercial purposes. Commercial use is not permitted. This is a source-available licence, not an OSI open-source one.
 
 Third-party dependencies keep their own licences. The NestFeather icon in `branding/` is an original design.
+
+## Support
+
+NestFeather is free for noncommercial use. If it is useful to you, you can [sponsor me on GitHub](https://github.com/sponsors/leonarduk). Entirely optional.
