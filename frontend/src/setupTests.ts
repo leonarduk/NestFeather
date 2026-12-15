@@ -9,10 +9,15 @@ import './i18n';
 // Add accessibility matchers for Vitest using jest-axe's matcher
 import { expect, vi } from 'vitest';
 import { afterEach } from 'vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { clearFetchCache } from './utils/fetchCache';
 import { toHaveNoViolations } from 'jest-axe';
 expect.extend(toHaveNoViolations);
+
+// findBy*/waitFor default to 1s, which the heavy Pension Forecast pages miss on
+// a loaded CI runner (different tests failed on each run of #12386). A passing
+// test still returns as soon as its condition holds, so only failures wait.
+configure({ asyncUtilTimeout: process.env.CI ? 5000 : 1000 });
 
 // Network guard (#11512): unit tests must never reach a real server. The API
 // base defaults to a developer's local backend, so passing requests through made

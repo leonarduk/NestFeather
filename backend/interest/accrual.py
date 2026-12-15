@@ -23,6 +23,7 @@ it is cheap to test and safe to import from a Lambda.
 from __future__ import annotations
 
 import calendar
+import json
 import math
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -31,6 +32,8 @@ from typing import Any, Iterable, Mapping, Optional
 from backend.common.account_identity import (
     INTEREST_DAY_FIELD,
     INTEREST_RATE_FIELD,
+    INTEREST_TIER_BASIS_FIELD,
+    INTEREST_TIERS_FIELD,
     account_metadata,
 )
 
@@ -55,20 +58,57 @@ INTEREST_DAY_MIN = 1
 INTEREST_DAY_MAX = 28
 
 
+#: How a tiered rate applies: ``banded`` pays each slice of the balance at its own
+#: tier's rate; ``whole`` pays the whole balance at the rate of the tier it falls in.
+TIER_BASIS_BANDED = "banded"
+TIER_BASIS_WHOLE = "whole"
+TIER_BASES = (TIER_BASIS_BANDED, TIER_BASIS_WHOLE)
+TIERS_MIN = 2
+TIERS_MAX = 10
+TIER_UP_TO_MAX = 1_000_000_000.0
+
+
 class InterestSettingsError(ValueError):
     """An interest rate or day that cannot be used, or an account that has none."""
 
 
 @dataclass(frozen=True)
+class InterestTier:
+    """One balance band: balances up to ``up_to`` pounds (inclusive) earn ``rate_pct``.
+
+    The last tier has ``up_to`` None: it takes every balance above the one before.
+    """
+
+    rate_pct: float
+    up_to: Optional[float] = None
+
+
+@dataclass(frozen=True)
 class InterestSettings:
-    """An account's configured interest, either part of which may be unset."""
+    """An account's configured interest, either part of which may be unset.
+
+    A simple account has ``rate_pct``; a tiered one has ``tiers`` (and no
+    ``rate_pct``), whose rate depends on the balance.
+    """
 
     rate_pct: Optional[float] = None
     day: Optional[int] = None
+    tiers: tuple[InterestTier, ...] = ()
+    tier_basis: str = TIER_BASIS_BANDED
+
+    @property
+    def is_tiered(self) -> bool:
+        return bool(self.tiers)
 
     @property
     def can_generate(self) -> bool:
-        return self.rate_pct is not None
+        return self.rate_pct is not None or self.is_tiered
+
+    def effective_rate_pct(self, balance_minor: int) -> Optional[float]:
+        """The annual rate ``balance_minor`` earns overall; None when no rate is set."""
+        if not self.is_tiered:
+            return self.rate_pct
+        return effective_tiered_rate_pct(balance_minor, self.tiers, self.tier_basis)
 
 
 @dataclass(frozen=True)
@@ -96,10 +136,59 @@ class InterestPeriod:
 def interest_settings(document: Mapping[str, Any]) -> InterestSettings:
     """``document``'s configured rate and day, each unset when unusable."""
     metadata = account_metadata(document)
+    tiers = _optional_tiers(metadata.get(INTEREST_TIERS_FIELD))
+    basis = metadata.get(INTEREST_TIER_BASIS_FIELD)
     return InterestSettings(
-        rate_pct=_optional_rate(metadata.get(INTEREST_RATE_FIELD)),
+        # Tiers replace the single rate: an account is one or the other.
+        rate_pct=None if tiers else _optional_rate(metadata.get(INTEREST_RATE_FIELD)),
         day=_optional_day(metadata.get(INTEREST_DAY_FIELD)),
+        tiers=tiers,
+        tier_basis=basis if basis in TIER_BASES else TIER_BASIS_BANDED,
     )
+
+
+def parse_tiers(value: object) -> tuple[InterestTier, ...]:
+    """``value`` (a JSON string or a list of ``{up_to, rate}``) as tiers, or :class:`InterestSettingsError`.
+
+    The tiers must be at least :data:`TIERS_MIN`, rise strictly in ``up_to`` and
+    end with an open-ended one, so every balance has exactly one rate.
+    """
+    if isinstance(value, str):
+        try:
+            value = json.loads(value)
+        except ValueError as exc:
+            raise InterestSettingsError("Interest tiers are not valid JSON") from exc
+    if not isinstance(value, list) or not TIERS_MIN <= len(value) <= TIERS_MAX:
+        raise InterestSettingsError(f"Tiered interest needs {TIERS_MIN} to {TIERS_MAX} tiers")
+    tiers: list[InterestTier] = []
+    previous = 0.0
+    for position, raw in enumerate(value):
+        is_last = position == len(value) - 1
+        if not isinstance(raw, Mapping):
+            raise InterestSettingsError("Each interest tier needs a rate and an up_to balance")
+        rate = validate_rate(raw.get("rate"))  # type: ignore[arg-type]
+        up_to = _finite(raw.get("up_to"))
+        if is_last:
+            if raw.get("up_to") not in (None, ""):
+                raise InterestSettingsError("The last tier must have no upper limit")
+            up_to = None
+        elif up_to is None or not previous < up_to <= TIER_UP_TO_MAX:
+            raise InterestSettingsError("Tier limits must be positive and rise from one tier to the next")
+        tiers.append(InterestTier(rate_pct=rate, up_to=up_to))
+        previous = up_to if up_to is not None else previous
+    return tuple(tiers)
+
+
+def tiers_to_text(tiers: Iterable[InterestTier]) -> str:
+    """The canonical text ``tiers`` are stored and published as."""
+    return json.dumps([{"up_to": tier.up_to, "rate": tier.rate_pct} for tier in tiers], separators=(",", ":"))
+
+
+def validate_tier_basis(value: object) -> str:
+    """``value`` as a tier basis, or :class:`InterestSettingsError`."""
+    if value not in TIER_BASES:
+        raise InterestSettingsError(f"Tier basis must be one of: {', '.join(TIER_BASES)}")
+    return str(value)
 
 
 def validate_rate(value: float) -> float:
@@ -159,6 +248,43 @@ def compute_interest_minor(balance_minor: int, rate_pct: float, days: int) -> in
     return int(round(balance_minor * rate_pct / 100.0 * days / BASIS_DAYS))
 
 
+def compute_tiered_interest_minor(balance_minor: int, tiers: Iterable[InterestTier], basis: str, days: int) -> int:
+    """Interest on a whole-pence balance under ``tiers`` for ``days`` of a 365-day year.
+
+    ``banded`` pays each slice of the balance at its own tier's rate; ``whole``
+    pays all of it at the rate of the tier the balance reaches. Rounded once, at
+    the end, so the bands do not each lose a fraction of a penny.
+    """
+    if balance_minor <= 0 or days <= 0:
+        return 0
+    annual = _annual_interest_minor(balance_minor, tuple(tiers), basis)
+    return int(round(annual * days / BASIS_DAYS))
+
+
+def effective_tiered_rate_pct(balance_minor: int, tiers: tuple[InterestTier, ...], basis: str) -> float:
+    """The overall annual rate ``balance_minor`` earns under ``tiers`` (the first tier's at nil)."""
+    if balance_minor <= 0:
+        return tiers[0].rate_pct
+    return round(_annual_interest_minor(balance_minor, tiers, basis) / balance_minor * 100.0, 4)
+
+
+def _annual_interest_minor(balance_minor: int, tiers: tuple[InterestTier, ...], basis: str) -> float:
+    if basis == TIER_BASIS_WHOLE:
+        for tier in tiers:
+            if tier.up_to is None or balance_minor <= tier.up_to * 100:
+                return balance_minor * tier.rate_pct / 100.0
+    total = 0.0
+    floor_minor = 0.0
+    for tier in tiers:
+        ceiling_minor = balance_minor if tier.up_to is None else min(balance_minor, tier.up_to * 100)
+        if ceiling_minor > floor_minor:
+            total += (ceiling_minor - floor_minor) * tier.rate_pct / 100.0
+            floor_minor = ceiling_minor
+        if ceiling_minor >= balance_minor:
+            break
+    return total
+
+
 def generated_external_id(account: str, period: InterestPeriod) -> str:
     """The id that makes one generation per account and period the only possible one."""
     return f"interest:{account.casefold()}:{period.key}"
@@ -202,6 +328,7 @@ def generated_interest_entry(
     rate_pct: float,
     amount_minor: int,
     currency: str,
+    tiered: bool = False,
 ) -> dict[str, Any]:
     """The ledger row one generated period is booked as.
 
@@ -215,7 +342,11 @@ def generated_interest_entry(
         "ticker": None,
         "amount_minor": amount_minor,
         "currency": currency,
-        "reason": f"Interest at {rate_pct:g}% for {period.key} (generated)",
+        "reason": (
+            f"Tiered interest, {rate_pct:g}% overall, for {period.key} (generated)"
+            if tiered
+            else f"Interest at {rate_pct:g}% for {period.key} (generated)"
+        ),
         "external_id": generated_external_id(account, period),
         GENERATED_FLAG: True,
         GENERATED_RATE_FIELD: rate_pct,
@@ -239,6 +370,16 @@ def _shift_month(first_of_month: date, months: int) -> date:
 def _optional_rate(value: object) -> Optional[float]:
     rate = _finite(value)
     return rate if rate is not None and INTEREST_RATE_MIN_PCT < rate <= INTEREST_RATE_MAX_PCT else None
+
+
+def _optional_tiers(value: object) -> tuple[InterestTier, ...]:
+    """Tiers a hand-edited or older document may carry; unusable ones read as none."""
+    if value in (None, ""):
+        return ()
+    try:
+        return parse_tiers(value)
+    except InterestSettingsError:
+        return ()
 
 
 def _optional_day(value: object) -> Optional[int]:

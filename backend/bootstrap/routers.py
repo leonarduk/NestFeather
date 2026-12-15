@@ -14,7 +14,6 @@ from backend.routes.allowance_guardian import router as allowance_guardian_route
 from backend.routes.analytics import router as analytics_router
 from backend.routes.app_update import router as app_update_router
 from backend.routes.approvals import router as approvals_router
-from backend.routes.aws_costs_admin import router as aws_costs_admin_router
 from backend.routes.bots import router as bots_router
 from backend.routes.bots_digest import router as bots_digest_router
 from backend.routes.cash_deployment import router as cash_deployment_router
@@ -175,7 +174,6 @@ def register_routers(app: FastAPI, cfg: Config) -> None:
     app.include_router(movers_router)
     app.include_router(models_router)
     app.include_router(user_config_router, dependencies=protected)
-    app.include_router(aws_costs_admin_router, dependencies=protected)
     app.include_router(data_sync_router, dependencies=protected)
     app.include_router(events_router)
     app.include_router(scenario_router)

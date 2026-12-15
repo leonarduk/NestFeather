@@ -50,6 +50,11 @@ _EMPTY_UNITS = 0.005
 # month interest is booked on, so generated interest can be reproduced (#11617).
 INTEREST_RATE_FIELD = "interest_rate"
 INTEREST_DAY_FIELD = "interest_day"
+# A tiered account has these instead of ``interest_rate``: ``interest_tiers`` is
+# JSON text (``[{"up_to": 5000, "rate": 1.5}, {"up_to": null, "rate": 4}]``) and
+# ``interest_tier_basis`` is ``banded`` or ``whole``.
+INTEREST_TIERS_FIELD = "interest_tiers"
+INTEREST_TIER_BASIS_FIELD = "interest_tier_basis"
 CLOSED_DATE_FIELD = "closed_date"
 # The day the owner last confirmed the recorded balance against the provider (#12183).
 BALANCE_CHECKED_FIELD = "balance_checked"
@@ -59,6 +64,8 @@ METADATA_FIELDS = (
     "provider_id",
     INTEREST_RATE_FIELD,
     INTEREST_DAY_FIELD,
+    INTEREST_TIERS_FIELD,
+    INTEREST_TIER_BASIS_FIELD,
     CLOSED_DATE_FIELD,
     BALANCE_CHECKED_FIELD,
 )
@@ -87,7 +94,10 @@ def account_metadata(document: Mapping[str, Any]) -> Dict[str, str]:
     found: Dict[str, str] = {}
     for field in METADATA_FIELDS:
         value = document.get(field)
-        text = _metadata_number(value) if field in NUMERIC_METADATA_FIELDS else _metadata_text(value)
+        if field == INTEREST_TIERS_FIELD:
+            text = _metadata_json(value)
+        else:
+            text = _metadata_number(value) if field in NUMERIC_METADATA_FIELDS else _metadata_text(value)
         if text:
             found[field] = text
     return found
@@ -95,6 +105,13 @@ def account_metadata(document: Mapping[str, Any]) -> Dict[str, str]:
 
 def _metadata_text(value: Any) -> str:
     return value.strip() if isinstance(value, str) else ""
+
+
+def _metadata_json(value: Any) -> str:
+    """A list stored as a real list reads as the same JSON text as one stored as text."""
+    if isinstance(value, list):
+        return json.dumps(value, separators=(",", ":"))
+    return _metadata_text(value)
 
 
 def _metadata_number(value: Any) -> str:

@@ -102,13 +102,15 @@ const section = (page: Page, title: string) =>
     .locator('details')
     .filter({ has: page.locator('> summary', { hasText: title }) });
 
+// The 1280px allowance is 3.2 screens, not 3: the standing disclaimers added in
+// #12363 made the page about 35px taller (2,734px locally, 2,714px in CI).
 // Screen heights as #12186 counted them: 13,400px was 15 screens at 1280px
 // wide, and 19,300px was 24 at 375px. The phone allowance is 5.5 screens, not
 // 5: CI's font metrics render the page about 4% taller than a local run
 // (4,024px in CI against 3,885px here), so a tighter cap fails on the runner
 // for text wrapping alone. It is still under a quarter of the old 24 screens.
 for (const { width, screen, screens } of [
-  { width: 1280, screen: 900, screens: 3 },
+  { width: 1280, screen: 900, screens: 3.2 },
   { width: 375, screen: 800, screens: 5.5 },
 ]) {
   test.describe(`Pension Forecast at ${width}px (#12186)`, () => {

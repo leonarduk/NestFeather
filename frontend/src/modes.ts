@@ -37,7 +37,6 @@ export type Mode =
   | "datasources"
   | "plot"
   | "help"
-  | "awscosts"
   | "accounts"
   | "backup";
 
@@ -80,7 +79,6 @@ export const MODES: Mode[] = [
   "datasources",
   "plot",
   "help",
-  "awscosts",
   "accounts",
   "backup",
 ];

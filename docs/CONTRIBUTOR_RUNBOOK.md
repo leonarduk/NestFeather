@@ -12,19 +12,19 @@ Before pushing, be aware that pull requests trigger automated AI code reviews vi
 
 A PR does not run the whole test suite. The shared reusable workflow
 `.github/workflows/_classify-change.yml` runs `scripts/classify_change.py`
-once and publishes a flag per area; `ci.yml`, `backend-integration.yml`,
+once and publishes a flag per area; `ci.yml`,
 `frontend-tests.yml` and `iac-validation.yml` all gate their jobs on those
 same flags, so they cannot disagree about what a PR touched.
 
 | Area | Gated jobs | Triggered by (see `AREA_PATH_RULES`) |
 | --- | --- | --- |
-| `backend` | `integration-tests`, `python-compatibility`, `validate-backend-deps` | `backend/**`, `tests/**`, `data/**`, `requirements*.txt`, `pyproject.toml`, `pytest.ini`, `mypy.ini`, `config*.yaml`, `scripts/**.py` |
+| `backend` | `backend-tests` (backend steps only; hygiene steps always run), `python-compatibility`, `validate-backend-deps` | `backend/**`, `tests/**`, `data/**`, `requirements*.txt`, `pyproject.toml`, `pytest.ini`, `mypy.ini`, `config*.yaml`, `scripts/**.py` |
 | `frontend` | `frontend-checks`, `frontend-smoke`, `frontend-tests` | `frontend/**`, root `package.json`/`package-lock.json`, `backend/contracts_spa.py` |
 | `cdk` | `cdk-tests`, `cdk-validation` | `cdk/**`, `infra/**`, root `package.json`/`package-lock.json` |
 | `shell` | `shell-tests` (bats), `lint-shell-scripts` | `**/*.sh`, `scripts/bash/**`, `tests/bash/**`, `Dockerfile*`, `docker/**`, `docker-compose*.yml`, `deploy/**`, `Jenkinsfile*` |
 
 Some checks are deliberately **never** gated, because they are what verifies
-the gating: `test` (branch-protection and lockfile validation),
+the gating: the hygiene steps of `backend-tests` (branch-protection, CSS snapshot, lockfile and diagram validation),
 `lint-workflows`, plus `super-linter`, `pr-lint`, `issue-lint` and
 `empty-pr-check`.
 
@@ -100,7 +100,7 @@ Notes:
 
 - **JWT namespace conflict**: the `jwt` package (v1.x, from PyPI) and `PyJWT` (listed in `requirements.txt` as `pyjwt`) both install into the `jwt` module namespace. If the standalone `jwt` package is present in your environment it will shadow `PyJWT`, causing `AttributeError: module 'jwt' has no attribute 'encode'` in tests. Fix by running `pip uninstall jwt` before `pip install -r requirements.txt`.
 - Python formatting/lint configuration lives in `backend/pyproject.toml`, while pytest and coverage defaults live in the root `pyproject.toml`.
-- Branch protection required-check policy lives in `docs/BRANCH_PROTECTION.md`. It is validated on every PR by `python scripts/check_branch_protection_required_checks.py` (repo files only) and daily against live GitHub settings by `python scripts/check_live_branch_protection.py`. Required contexts are check-run names (`test`), **not** the `Workflow / Job` labels the Actions UI shows.
+- Branch protection required-check policy lives in `docs/BRANCH_PROTECTION.md`. It is validated on every PR by `python scripts/check_branch_protection_required_checks.py` (repo files only) and daily against live GitHub settings by `python scripts/check_live_branch_protection.py`. Required contexts are check-run names (`Backend tests and repo hygiene`), **not** the `Workflow / Job` labels the Actions UI shows.
 - The frontend already has its own `package.json`; use `npm --prefix frontend ...` from the repo root unless you intentionally `cd frontend`.
 
 ## 3. Environment variables you are most likely to need
@@ -732,9 +732,9 @@ modified.
 
 | GitHub Actions workflow / job | Jenkins stage | Notes |
 | --- | --- | --- |
-| `ci.yml` `test` | `Repo Hygiene` | Branch-protection, lockfile platform coverage, architecture-diagram checks |
+| `ci.yml` `backend-tests` (hygiene steps) | `Repo Hygiene` | Branch-protection, lockfile platform coverage, architecture-diagram checks |
 | `ci.yml` `backend-lint` | `Backend Lint` | ruff + black over `backend/` and `tests/`; Jenkins lints the whole tree (non-PR path) |
-| `backend-integration.yml` `integration-tests` | `Backend Integration Tests` | Contract sync, mypy, provider parity, full pytest suite with coverage |
+| `ci.yml` `backend-tests` (backend steps) | `Backend Integration Tests` | Contract sync, mypy, provider parity, full pytest suite with coverage |
 | `ci.yml` `validate-backend-deps` | `Validate Backend Deps` | Duplicate-name check, dry-run resolution, root-venv startup import |
 | `ci.yml` `python-compatibility` | `Python 3.11 Compat` | Lightweight 3.11 health + parity smoke |
 | `ci.yml` `frontend-checks` | `Frontend Checks` | npm lint, `tsc -b` type-check, Vitest run + coverage, npm audit |
@@ -756,7 +756,7 @@ These GitHub-only jobs are not mirrored: AI PR-review bots
 `lint-workflows` (actionlint — GitHub workflow YAML linter),
 `lint-shell-scripts` (shellcheck — already `continue-on-error` in ci.yml),
 Codecov uploads, the private `cicaid` automation tests (token-gated in ci.yml's
-`test` job via `CICAID_PRO_TOKEN`; skipped when the secret is absent), and the
+`backend-tests` job via `CICAID_PRO_TOKEN`; skipped when the secret is absent), and the
 optional AWS/S3 data sync (already optional in the workflows; the pytest suite
 stubs all AWS interactions).
 

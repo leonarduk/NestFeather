@@ -131,6 +131,10 @@ export type Account = {
   interest_rate?: string | null;
   /** Day of the month interest is generated on, 1-28 (#11617). */
   interest_day?: string | null;
+  /** Tiered rate: JSON text `[{"up_to": 5000, "rate": 1.5}, {"up_to": null, "rate": 4}]`; replaces `interest_rate`. */
+  interest_tiers?: string | null;
+  /** How tiers apply: `banded` (each slice at its own rate) or `whole` (the balance's tier rate on all of it). */
+  interest_tier_basis?: string | null;
   /** Id of an entry in `GET /account-providers` (#11643). */
   provider_id?: string | null;
   /** ISO date the account was closed; absent while it is open (#12161). */

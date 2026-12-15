@@ -39,6 +39,7 @@ from backend.interest.accrual import (
     InterestPeriod,
     InterestSettingsError,
     compute_interest_minor,
+    compute_tiered_interest_minor,
     find_booked_interest,
     find_generated_interest,
     generated_interest_entry,
@@ -163,7 +164,7 @@ def generate_interest(
     if document is None:
         raise InterestError("Account not found", status_code=404)
     settings = interest_settings(document)
-    rate = _resolve_rate(rate_pct, settings)
+    rate = _resolve_rate(rate_pct, settings, 0)
     period = interest_period(as_of or date.today(), settings.day)
     if CLOSED_DATE_FIELD in account_metadata(document):
         return _result(owner, account, SKIPPED, period, rate, 0, skip_reason=SKIP_CLOSED)
@@ -180,12 +181,17 @@ def generate_interest(
     if balance_minor <= 0:
         reason = _no_balance_reason(replayed, document)
         return _result(owner, account, SKIPPED, period, rate, balance_minor, skip_reason=reason)
-    amount_minor = compute_interest_minor(balance_minor, rate, period.days)
+    tiered = rate_pct is None and settings.is_tiered
+    if tiered:
+        amount_minor = compute_tiered_interest_minor(balance_minor, settings.tiers, settings.tier_basis, period.days)
+        rate = _resolve_rate(None, settings, balance_minor)
+    else:
+        amount_minor = compute_interest_minor(balance_minor, rate, period.days)
     if amount_minor <= 0:
         return _result(owner, account, SKIPPED, period, rate, balance_minor, skip_reason=SKIP_ROUNDS_TO_ZERO)
 
     entry = generated_interest_entry(
-        account=account, period=period, rate_pct=rate, amount_minor=amount_minor, currency=currency
+        account=account, period=period, rate_pct=rate, amount_minor=amount_minor, currency=currency, tiered=tiered
     )
     if dry_run:
         return _result(owner, account, PREVIEWED, period, rate, balance_minor, entry=entry)
@@ -312,12 +318,13 @@ def _drop_entry(store: Any, owner: str, filename: str, external_id: str) -> None
             data["transactions"] = [row for row in entries if row.get("external_id") != external_id]
 
 
-def _resolve_rate(override: Optional[float], settings: Any) -> float:
-    """The rate to book at: ``override``, else the account's own."""
-    if override is None and settings.rate_pct is None:
+def _resolve_rate(override: Optional[float], settings: Any, balance_minor: int) -> float:
+    """The rate to book at: ``override``, else the account's own (for tiers, what ``balance_minor`` earns)."""
+    own = settings.effective_rate_pct(balance_minor)
+    if override is None and own is None:
         raise InterestError("Account has no interest rate; set one or pass a rate")
     try:
-        return validate_rate(override if override is not None else settings.rate_pct)
+        return validate_rate(override if override is not None else own)
     except InterestSettingsError as exc:
         raise InterestError(str(exc)) from exc
 

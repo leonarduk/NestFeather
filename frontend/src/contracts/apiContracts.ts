@@ -138,6 +138,8 @@ export const accountContractSchema = z.object({
   // The account's own interest settings, as metadata text (#11617).
   interest_rate: nullableString.optional(),
   interest_day: nullableString.optional(),
+  interest_tiers: nullableString.optional(),
+  interest_tier_basis: nullableString.optional(),
   provider_id: nullableString.optional(),
   closed_date: nullableString.optional(),
   balance_checked: nullableString.optional(),
@@ -300,24 +302,6 @@ export const dataQualityAuditContractSchema = z.object({
   ),
 });
 
-// ───────────── AWS Costs Admin ─────────────
-
-const awsCostServiceSchema = z.object({
-  service: z.string(),
-  amount: z.number(),
-  unit: z.string(),
-});
-
-export const awsCostsContractSchema = z.object({
-  start: z.string(),
-  end: z.string(),
-  total: z.object({
-    amount: z.number(),
-    unit: z.string(),
-  }),
-  services: z.array(awsCostServiceSchema),
-});
-
 export const apiContractSchemas = {
   config: configContractSchema,
   owners: ownersContractSchema,
@@ -328,7 +312,6 @@ export const apiContractSchemas = {
   dataQualityTimeseries: dataQualityTimeseriesContractSchema,
   dataQualityIssues: dataQualityIssuesContractSchema,
   dataQualityAudit: dataQualityAuditContractSchema,
-  awsCosts: awsCostsContractSchema,
 } as const;
 
 // satisfies Record<keyof typeof apiContractSchemas, object> enforces that every
@@ -347,5 +330,4 @@ export const apiContractJsonSchemas = {
   dataQualityTimeseries: toJSONSchema(dataQualityTimeseriesContractSchema),
   dataQualityIssues: toJSONSchema(dataQualityIssuesContractSchema),
   dataQualityAudit: toJSONSchema(dataQualityAuditContractSchema),
-  awsCosts: toJSONSchema(awsCostsContractSchema),
 } satisfies Record<keyof typeof apiContractSchemas, object>;

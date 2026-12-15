@@ -305,6 +305,32 @@ describe("Account management page", () => {
     confirmSpy.mockRestore();
   });
 
+  it("shows a progress bar, not an empty list, while the accounts load", async () => {
+    let resolve: (value: never) => void = () => {};
+    vi.mocked(api.getPortfolio).mockReturnValue(new Promise((r) => (resolve = r)) as never);
+    renderPage();
+
+    expect(await screen.findByRole("progressbar", { name: "Loading accounts…" })).toBeInTheDocument();
+    expect(screen.queryByText(/No accounts yet/)).not.toBeInTheDocument();
+
+    resolve(portfolio as never);
+    expect(await screen.findByRole("link", { name: /Main ISA/ })).toBeInTheDocument();
+    expect(screen.queryByRole("progressbar", { name: "Loading accounts…" })).not.toBeInTheDocument();
+  });
+
+  it("shows the progress bar while the user list itself is still loading", async () => {
+    let resolve: (value: never) => void = () => {};
+    vi.mocked(api.getOwners).mockReturnValue(new Promise((r) => (resolve = r)) as never);
+    renderPage();
+
+    expect(await screen.findByRole("progressbar", { name: "Loading accounts…" })).toBeInTheDocument();
+    expect(api.getPortfolio).not.toHaveBeenCalled();
+    expect(screen.queryByText(/No accounts yet/)).not.toBeInTheDocument();
+
+    resolve(owners as never);
+    expect(await screen.findByRole("link", { name: /Main ISA/ })).toBeInTheDocument();
+  });
+
   it("does not report a failed account load as having no accounts (#11640)", async () => {
     vi.mocked(api.getPortfolio).mockRejectedValue(Object.assign(new Error("Owner not found"), { status: 404 }));
     renderPage();

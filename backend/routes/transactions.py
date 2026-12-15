@@ -40,6 +40,8 @@ from backend.common.account_identity import (
     DISPLAY_NAME_MAX_LENGTH,
     INTEREST_DAY_FIELD,
     INTEREST_RATE_FIELD,
+    INTEREST_TIER_BASIS_FIELD,
+    INTEREST_TIERS_FIELD,
     ISA_ACCOUNT_TYPE,
     ISA_KIND_NAMES,
     METADATA_FIELDS,
@@ -101,6 +103,13 @@ from backend.interest.accrual import (
     INTEREST_DAY_MIN,
     INTEREST_RATE_MAX_PCT,
     INTEREST_RATE_MIN_PCT,
+    TIER_BASIS_BANDED,
+    TIER_UP_TO_MAX,
+    TIERS_MAX,
+    InterestSettingsError,
+    InterestTier,
+    parse_tiers,
+    tiers_to_text,
 )
 from backend.interest.generate import InterestError, generate_interest
 from backend.logging_setup import sanitise_log_value
@@ -569,6 +578,16 @@ class ManualHoldingCreate(BaseModel):
     confirm_price: bool = False
 
 
+class InterestTierPayload(BaseModel):
+    """One balance band of a tiered rate: balances up to ``up_to`` pounds earn ``rate`` % a year.
+
+    The last tier has no ``up_to``: it covers everything above the one before.
+    """
+
+    up_to: Optional[float] = Field(default=None, gt=0, le=TIER_UP_TO_MAX, allow_inf_nan=False)
+    rate: float = Field(gt=INTEREST_RATE_MIN_PCT, le=INTEREST_RATE_MAX_PCT, allow_inf_nan=False)
+
+
 class AccountCreate(BaseModel):
     """Body of ``POST /accounts``; ``isa_kind`` applies to ``account_type`` ``isa`` only."""
 
@@ -582,6 +601,10 @@ class AccountCreate(BaseModel):
     # Annual rate and booking day, as on update; both optional (null or omitted = none).
     interest_rate: Optional[float] = Field(default=None, gt=INTEREST_RATE_MIN_PCT, le=INTEREST_RATE_MAX_PCT)
     interest_day: Optional[int] = Field(default=None, ge=INTEREST_DAY_MIN, le=INTEREST_DAY_MAX)
+    # A balance-dependent rate instead of ``interest_rate``; ``interest_tier_basis``
+    # says whether each slice earns its own tier's rate or the whole balance earns one.
+    interest_tiers: Optional[list[InterestTierPayload]] = Field(default=None, max_length=TIERS_MAX)
+    interest_tier_basis: Optional[Literal["banded", "whole"]] = None
 
 
 class AccountUpdate(BaseModel):
@@ -594,6 +617,10 @@ class AccountUpdate(BaseModel):
     # Sending one as null clears it; omitting it keeps the stored value.
     interest_rate: Optional[float] = Field(default=None, gt=INTEREST_RATE_MIN_PCT, le=INTEREST_RATE_MAX_PCT)
     interest_day: Optional[int] = Field(default=None, ge=INTEREST_DAY_MIN, le=INTEREST_DAY_MAX)
+    # A balance-dependent rate instead of ``interest_rate``; ``interest_tier_basis``
+    # says whether each slice earns its own tier's rate or the whole balance earns one.
+    interest_tiers: Optional[list[InterestTierPayload]] = Field(default=None, max_length=TIERS_MAX)
+    interest_tier_basis: Optional[Literal["banded", "whole"]] = None
     # A provider's name, added to the shared list if new; blank removes it (#11643).
     provider: str | None = Field(default=None, max_length=PROVIDER_NAME_MAX_LENGTH)
     # GBP, USD or EUR; only an account with no holdings or ledger rows changes (#11662).
@@ -2588,7 +2615,9 @@ def _plan_new_account(
 def _new_account_interest(payload: AccountCreate) -> Dict[str, str]:
     """The interest settings a new account is created with; unset ones are left out."""
     values = ((INTEREST_RATE_FIELD, payload.interest_rate), (INTEREST_DAY_FIELD, payload.interest_day))
-    return {field: f"{value:g}" for field, value in values if value is not None}
+    fields = {field: f"{value:g}" for field, value in values if value is not None}
+    _apply_tier_update(fields, payload)
+    return fields
 
 
 def _write_new_account(store: "AccountsStore", owner: str, account: str, fields: Mapping[str, str]) -> None:
@@ -2703,6 +2732,39 @@ def _apply_interest_update(fields: Dict[str, str], payload: AccountUpdate) -> No
             fields.pop(field, None)
         else:
             fields[field] = f"{value:g}"
+    _apply_tier_update(fields, payload)
+
+
+def _apply_tier_update(fields: Dict[str, str], payload: AccountCreate | AccountUpdate) -> None:
+    """Apply a simple-or-tiered choice: an account has one rate or tiers, never both.
+
+    Sending ``interest_tiers`` switches the account to tiered and drops its single
+    rate; sending a single rate switches it back. ``null`` tiers clear them.
+    """
+    sent = payload.model_fields_set
+    if payload.interest_tiers is not None and payload.interest_rate is not None:
+        raise HTTPException(status_code=400, detail="Send either a single interest rate or interest tiers, not both")
+    if payload.interest_tiers is not None:
+        tiers = _validated_tiers(payload.interest_tiers)
+        fields[INTEREST_TIERS_FIELD] = tiers_to_text(tiers)
+        fields[INTEREST_TIER_BASIS_FIELD] = payload.interest_tier_basis or fields.get(
+            INTEREST_TIER_BASIS_FIELD, TIER_BASIS_BANDED
+        )
+        fields.pop(INTEREST_RATE_FIELD, None)
+        return
+    if INTEREST_TIERS_FIELD in sent or (INTEREST_RATE_FIELD in sent and payload.interest_rate is not None):
+        fields.pop(INTEREST_TIERS_FIELD, None)
+        fields.pop(INTEREST_TIER_BASIS_FIELD, None)
+    elif payload.interest_tier_basis is not None and INTEREST_TIERS_FIELD in fields:
+        fields[INTEREST_TIER_BASIS_FIELD] = payload.interest_tier_basis
+
+
+def _validated_tiers(tiers: list[InterestTierPayload]) -> tuple[InterestTier, ...]:
+    """``tiers`` checked as a whole (order, last open-ended); 400 with the reason if not."""
+    try:
+        return parse_tiers([{"up_to": tier.up_to, "rate": tier.rate} for tier in tiers])
+    except InterestSettingsError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 def _apply_provider(

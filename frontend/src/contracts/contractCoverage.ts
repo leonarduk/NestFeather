@@ -17,8 +17,6 @@
 import type { z } from "zod";
 
 import type {
-  AwsCostService,
-  AwsCostsResponse,
   DataQualityAuditEntry,
   DataQualityAuditResponse,
   DataQualityIssue,
@@ -37,7 +35,6 @@ import type {
 } from "../types";
 import type {
   accountContractSchema,
-  awsCostsContractSchema,
   dataQualityAuditContractSchema,
   dataQualityIssuesContractSchema,
   dataQualityTimeseriesContractSchema,
@@ -83,7 +80,6 @@ export type TransactionCoverage = AssertAllDeclared<
 type TimeseriesQualityOutput = Output<typeof dataQualityTimeseriesContractSchema>;
 type IssuesOutput = Output<typeof dataQualityIssuesContractSchema>;
 type AuditOutput = Output<typeof dataQualityAuditContractSchema>;
-type AwsCostsOutput = Output<typeof awsCostsContractSchema>;
 
 export type DataQualityTimeseriesCoverage = AssertAllDeclared<
   | UndeclaredKeys<DataQualityTimeseriesResponse, TimeseriesQualityOutput>
@@ -96,10 +92,6 @@ export type DataQualityIssuesCoverage = AssertAllDeclared<
 export type DataQualityAuditCoverage = AssertAllDeclared<
   | UndeclaredKeys<DataQualityAuditResponse, AuditOutput>
   | UndeclaredKeys<DataQualityAuditEntry, AuditOutput["entries"][number]>
->;
-export type AwsCostsCoverage = AssertAllDeclared<
-  | UndeclaredKeys<AwsCostsResponse, AwsCostsOutput>
-  | UndeclaredKeys<AwsCostService, AwsCostsOutput["services"][number]>
 >;
 
 // Assigning `true` fails to compile when any coverage type above is not `true`.
@@ -114,8 +106,7 @@ export const contractCoverageChecks: [
   DataQualityTimeseriesCoverage,
   DataQualityIssuesCoverage,
   DataQualityAuditCoverage,
-  AwsCostsCoverage,
-] = [true, true, true, true, true, true, true, true, true, true, true];
+] = [true, true, true, true, true, true, true, true, true, true];
 
 // Self-test: the guard must reject a frontend type key the schema lacks. If
 // the assertion ever became vacuous, this @ts-expect-error would be unused

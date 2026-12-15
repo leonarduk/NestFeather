@@ -57,7 +57,6 @@ export interface TabsConfig {
   reports: boolean;
   scenario: boolean;
   plot: boolean;
-  awscosts: boolean;
 }
 
 export interface AppConfig {
@@ -144,7 +143,6 @@ const freeDefaultTabs: TabsConfig = {
   dataquality: true,
   datasources: true,
   plot: true,
-  awscosts: true,
   // Not a named TabsConfig property (falls back to the string index
   // signature) so existing config fixtures that omit it don't need updating;
   // it just needs to default to enabled like every other user-facing tab.

@@ -58,7 +58,7 @@ describe("docs links", () => {
     const section = sectionFor(fs.readFileSync(path.join(REPO_ROOT, file), "utf-8"), anchor);
 
     expect(section, `no heading in ${file} has anchor #${anchor}`).toBeDefined();
-    // Local credentials and the deployed stack's SSM parameters.
+    // Local credentials (the deployed stack's SSM parameters were removed with the hosted deployment, #12358).
     for (const needle of [
       "NESTFEATHER_MCP_BRAVE_API_KEY",
       "NESTFEATHER_MCP_GITHUB_TOKEN",

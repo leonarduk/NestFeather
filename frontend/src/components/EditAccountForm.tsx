@@ -18,7 +18,8 @@ import {
 } from './accountFormFields';
 import { CurrencyField } from './CurrencyField';
 import { InterestFields } from './InterestFields';
-import { interestValidity, numberOrNull } from './interestValidation';
+import { draftChanged, draftFromAccount, draftValidity, updatePayload } from './interestModel';
+import { numberOrNull } from './interestValidation';
 import { ProviderField } from './ProviderField';
 import { notifyProvidersChanged, useProviders } from '../hooks/useProviders';
 import { useProviderChoice } from '../hooks/useProviderChoice';
@@ -143,8 +144,8 @@ function AccountFields(props: FieldsProps) {
   const { demoReadOnly, reason } = useDemoReadOnly();
   const [kind, setKind] = useState(storedKind(account));
   const [name, setName] = useState(account.display_name ?? '');
-  const [rate, setRate] = useState(account.interest_rate ?? '');
-  const [day, setDay] = useState(account.interest_day ?? '');
+  const [original] = useState(() => draftFromAccount(account));
+  const [interest, setInterest] = useState(original);
   const providerList = useProviders();
   const provider = useProviderChoice(providerList.providers, account.provider_id);
   const money = useCurrencyFields(account);
@@ -155,10 +156,9 @@ function AccountFields(props: FieldsProps) {
   const isIsa = baseAccountType(account.account_type) === 'isa';
   const kindChanged = kind !== storedKind(account);
   const nameChanged = name.trim() !== (account.display_name ?? '').trim();
-  const rateChanged = rate.trim() !== (account.interest_rate ?? '');
-  const dayChanged = day.trim() !== (account.interest_day ?? '');
-  const { invalid: interestInvalid } = interestValidity(rate, day);
-  const interestChanged = rateChanged || dayChanged;
+  const { invalid: interestInvalid } = draftValidity(interest);
+  const interestChanged = draftChanged(interest, original);
+  const tiered = interest.mode === 'tiered';
 
   function describeGeneration(result: InterestGenerationResponse): string {
     if (result.status === 'booked') {
@@ -182,7 +182,8 @@ function AccountFields(props: FieldsProps) {
     try {
       // A rate typed but not yet saved still applies to this booking, so the
       // owner can see what a new rate would earn before committing to it.
-      const typedRate = numberOrNull(rate);
+      // Tiers apply as saved: there is no single rate to try out.
+      const typedRate = tiered ? null : numberOrNull(interest.rate);
       const result = await generateAccountInterest(owner, account.account_type, {
         ...(typedRate !== null && { rate: typedRate }),
       });
@@ -205,8 +206,7 @@ function AccountFields(props: FieldsProps) {
       await updateAccount(owner, account.account_type, {
         ...(kindChanged && kind && { isa_kind: kind }),
         ...(nameChanged && { display_name: name.trim() }),
-        ...(rateChanged && { interest_rate: numberOrNull(rate) }),
-        ...(dayChanged && { interest_day: numberOrNull(day) }),
+        ...updatePayload(interest, original),
         ...(provider.changed && { provider: provider.name }),
         ...money.payload,
       });
@@ -282,13 +282,7 @@ function AccountFields(props: FieldsProps) {
       </div>
       <ProviderField idPrefix="edit-account" list={providerList} choice={provider} />
       <CurrencySection account={account} fields={money} />
-      <InterestFields
-        idPrefix="edit-account"
-        rate={rate}
-        day={day}
-        onRateChange={setRate}
-        onDayChange={setDay}
-      />
+      <InterestFields idPrefix="edit-account" draft={interest} onChange={setInterest} />
       <div className="flex gap-2">
         <button
           type="submit"
@@ -324,7 +318,7 @@ function AccountFields(props: FieldsProps) {
               generating ||
               demoReadOnly ||
               interestInvalid ||
-              !(rate.trim() !== '' || account.interest_rate)
+              !(tiered || interest.rate.trim() !== '' || account.interest_rate || account.interest_tiers)
             }
             title={reason()}
             className="rounded btn-outline px-3 py-1 disabled:opacity-60"

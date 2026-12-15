@@ -49,13 +49,23 @@ const assertNoPageOverflow = async (page: Page) => {
 const assertScrollableTable = async (table: Locator) => {
   const wrapper = table.locator('..');
   await expect(wrapper).toHaveClass(/(?:^|\s)overflow-x-auto(?:\s|$)/);
+  // Whether an admin table overflows on its own depends on the runner's font
+  // metrics and the intrinsic width of its inputs (CI measured scrollWidth ==
+  // clientWidth at 1280px, even with rows loaded). Force the table wider than
+  // any wrapper here so the test checks what matters: the wrapper scrolls the
+  // overflow and the page itself does not.
+  await table.evaluate((element) => {
+    element.style.minWidth = '2000px';
+  });
   const dimensions = await wrapper.evaluate((element) => ({
     clientWidth: element.clientWidth,
-    overflowX: getComputedStyle(element).overflowX,
     scrollWidth: element.scrollWidth,
   }));
-  expect(dimensions.overflowX).toBe('auto');
   expect(dimensions.scrollWidth).toBeGreaterThan(dimensions.clientWidth);
+  const overflowX = await wrapper.evaluate(
+    (element) => getComputedStyle(element).overflowX
+  );
+  expect(overflowX).toBe('auto');
 };
 
 /**

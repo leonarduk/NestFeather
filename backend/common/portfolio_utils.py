@@ -3217,12 +3217,13 @@ def compute_cash_rate(owner: str) -> float | None:
     cash_total = 0.0
     interest_total = 0.0
     for account in portfolio_mod.build_owner_portfolio(owner).get("accounts", []):
-        rate_pct = interest_settings(account).rate_pct
+        settings = interest_settings(account)
         for holding in account.get("holdings", []):
             ticker = holding.get("ticker")
             value = _safe_num(holding.get("market_value_gbp"))
             if not is_cash_ticker(ticker) or value <= 0:
                 continue
+            rate_pct = settings.effective_rate_pct(int(round(value * 100)))
             if rate_pct is None or cash_ticker_currency(ticker) not in (None, "GBP", "GBX"):
                 return None
             cash_total += value

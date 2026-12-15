@@ -160,7 +160,7 @@ own) are reported as skipped rather than persisted or silently dropped.
 
 The single source of truth for "which CI areas can this PR affect?". Called by
 the shared `.github/workflows/_classify-change.yml` reusable workflow, which
-`ci.yml`, `backend-integration.yml`, `frontend-tests.yml` and
+`ci.yml`, `frontend-tests.yml` and
 `iac-validation.yml` all reuse so they cannot disagree.
 
 Emits one `key=value` line per flag: `doc-only`, plus `backend`, `frontend`,
@@ -177,7 +177,7 @@ for the rules, the fail-safe behaviour, and how to add a new area.
 ## check_branch_protection_required_checks.py
 
 Offline guard on the merge gate. Reads only repo files, so it runs in `ci.yml`'s
-`test` job on every PR with the default token. Fails when
+`backend-tests` job on every PR with the default token. Fails when
 `.github/rulesets/default-branch-protection.json` drifts from
 `EXPECTED_REQUIRED_CHECKS`, when a required context matches no workflow job, or
 when one maps to a workflow listed in `DISABLED_WORKFLOW_FILES`.

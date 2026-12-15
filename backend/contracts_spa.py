@@ -37,7 +37,6 @@ class ConfigTabsContract(SpaContractBase):
     dataquality: bool
     datasources: bool
     dataexplorer: bool
-    awscosts: bool
     virtual: bool
     support: bool
     settings: bool
@@ -224,6 +223,9 @@ class AccountContract(SpaContractBase):
     # The account's own interest settings, as metadata text (#11617).
     interest_rate: str | None = None
     interest_day: str | None = None
+    # A tiered account's bands (JSON text) and how they apply, instead of ``interest_rate``.
+    interest_tiers: str | None = None
+    interest_tier_basis: str | None = None
     # Id of an entry in ``GET /account-providers`` (#11643).
     provider_id: str | None = None
     # Set once the account is closed (#12161).

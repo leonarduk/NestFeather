@@ -12,7 +12,6 @@ runtime in the frozen exe (nestfeather-advanced#71).
 """
 
 NEEDED_BOTO_SERVICES = {
-    "ce",
     "lambda",
     "logs",
     "s3",

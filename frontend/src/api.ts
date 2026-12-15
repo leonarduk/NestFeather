@@ -126,7 +126,6 @@ import {
   dataQualityTimeseriesContractSchema,
   dataQualityIssuesContractSchema,
   dataQualityAuditContractSchema,
-  awsCostsContractSchema,
 } from "./contracts/apiContracts";
 import { clearFetchCache } from "./utils/fetchCache";
 import { emitAuthChange } from "./authEvents";
@@ -3581,32 +3580,6 @@ export const undoDataQualityAudit = async (
   );
 };
 
-// ───────────── AWS Costs Admin ─────────────
-
-export interface AwsCostService {
-  service: string;
-  amount: number;
-  unit: string;
-}
-
-export interface AwsCostsResponse {
-  start: string;
-  end: string;
-  total: { amount: number; unit: string };
-  services: AwsCostService[];
-}
-
-/** GET /admin/aws-costs: AWS spend for [start, end) grouped by service, plus a total. */
-export const getAwsCosts = async (opts: { start?: string; end?: string } = {}): Promise<AwsCostsResponse> => {
-  const params = new URLSearchParams();
-  if (opts.start) params.set("start", opts.start);
-  if (opts.end) params.set("end", opts.end);
-  const qs = params.toString();
-  return awsCostsContractSchema.parse(
-    await fetchJson<AwsCostsResponse>(`${API_BASE}/admin/aws-costs${qs ? `?${qs}` : ""}`),
-  );
-};
-
 // ───────────── Goals API ─────────────
 export interface Goal {
   name: string;
@@ -4611,6 +4584,10 @@ export interface AccountCreateRequest {
   interest_rate?: number | null;
   /** Day of the month interest is booked on, 1-28. */
   interest_day?: number | null;
+  /** A balance-dependent rate instead of `interest_rate`; the last tier has `up_to: null`. */
+  interest_tiers?: { up_to: number | null; rate: number }[] | null;
+  /** `banded`: each slice earns its tier's rate. `whole`: the whole balance earns its tier's rate. */
+  interest_tier_basis?: "banded" | "whole";
 }
 
 export interface AccountCreateResponse {
@@ -4639,6 +4616,10 @@ export interface AccountUpdateRequest {
   interest_rate?: number | null;
   /** Day of the month interest is booked on, 1-28. Omit to keep it; null clears it. */
   interest_day?: number | null;
+  /** A balance-dependent rate instead of `interest_rate`; null clears it; the last tier has `up_to: null`. */
+  interest_tiers?: { up_to: number | null; rate: number }[] | null;
+  /** `banded`: each slice earns its tier's rate. `whole`: the whole balance earns its tier's rate. */
+  interest_tier_basis?: "banded" | "whole";
   /** A provider's name, added if new. Omit to leave it; blank removes it. */
   provider?: string;
   /** GBP, USD or EUR; only an account with no holdings or transactions changes (#11662). */
@@ -4656,6 +4637,8 @@ export interface AccountUpdateResponse {
   display_name?: string;
   interest_rate?: string;
   interest_day?: string;
+  interest_tiers?: string;
+  interest_tier_basis?: string;
 }
 
 /** Set or change an existing account's display name, ISA kind and interest settings. */

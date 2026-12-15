@@ -20,6 +20,7 @@ import {
   updateTransaction,
 } from "../api";
 import { accountCurrency, isSterling, nativeCash } from "../components/accountFormFields";
+import { tierRateRange } from "../components/interestModel";
 import { CollapsibleSection } from "../components/CollapsibleSection";
 import { AddAccountForm } from "../components/AddAccountForm";
 import { CloseAccountForm } from "../components/CloseAccountForm";
@@ -553,7 +554,13 @@ function useOwnerPortfolio(owner: string, fail: (err: unknown) => void) {
   }, [owner, loadPortfolio]);
 
   const current = loaded?.owner === owner ? loaded : null;
-  return { portfolio: current?.portfolio ?? null, loadFailed: current?.failed ?? false, loadPortfolio };
+  return {
+    portfolio: current?.portfolio ?? null,
+    loadFailed: current?.failed ?? false,
+    // A selected owner whose accounts have not come back yet (or failed) is still loading.
+    loading: Boolean(owner) && current === null,
+    loadPortfolio,
+  };
 }
 
 /** The selected account's ledger, never shown under another account. */
@@ -589,6 +596,7 @@ function useAccountTransactions(owner: string, accountName: string, fail: (err: 
 function useAccountManagementData() {
   const { t } = useTranslation();
   const [owners, setOwners] = useState<OwnerSummary[]>([]);
+  const [ownersLoaded, setOwnersLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const fail = useCallback(
@@ -606,6 +614,8 @@ function useAccountManagementData() {
       setOwners(await getOwners());
     } catch (err) {
       fail(err);
+    } finally {
+      setOwnersLoaded(true);
     }
   }, [fail]);
 
@@ -615,7 +625,7 @@ function useAccountManagementData() {
 
   const selection = useOwnerSelection(owners);
   const { owner, select } = selection;
-  const { portfolio, loadFailed, loadPortfolio } = useOwnerPortfolio(owner, fail);
+  const { portfolio, loadFailed, loading: portfolioLoading, loadPortfolio } = useOwnerPortfolio(owner, fail);
   const accountName = useAccountSelection(selection, portfolio?.accounts ?? null, reportUnknown);
   const { rows, loadTransactions } = useAccountTransactions(owner, accountName, fail);
 
@@ -636,6 +646,7 @@ function useAccountManagementData() {
     forgetOwner,
     portfolio,
     loadFailed,
+    accountsLoading: !ownersLoaded || portfolioLoading,
     accountName,
     setAccountName: (next: string) => select(owner, next),
     rows,
@@ -748,6 +759,7 @@ function AccountTotals({ account }: { account: Account }) {
   const reporting = useReportingCurrency();
   const totals = computePortfolioTotals([account]);
   const rate = account.interest_rate?.trim();
+  const tierRange = tierRateRange(account.interest_tiers);
   // Pounds cash can only come from a ledger written before the account was
   // fenced (#11662), so it is shown as pounds, not as an empty foreign balance.
   const foreign = isForeign(account) && !(account.holdings ?? []).some((h) => h.ticker?.toUpperCase() === "CASH.GBP");
@@ -762,7 +774,11 @@ function AccountTotals({ account }: { account: Account }) {
           {t("accountManagement.accountStocks", { amount: reporting.format(totals.totalStockValue) })}
         </span>
       )}
-      {rate && <span className="block">{t("accountManagement.accountInterest", { rate })}</span>}
+      {tierRange ? (
+        <span className="block">{t("accountManagement.accountInterestTiered", tierRange)}</span>
+      ) : (
+        rate && <span className="block">{t("accountManagement.accountInterest", { rate })}</span>
+      )}
     </div>
   );
 }
@@ -772,6 +788,8 @@ type AccountsCardProps = {
   accounts: Account[];
   /** The accounts could not be read, so an empty list says nothing about them. */
   loadFailed: boolean;
+  /** The accounts are still being fetched. */
+  loading: boolean;
   selected: string;
   onSelect: (account: string) => void;
   onAdd: () => void;
@@ -784,7 +802,7 @@ type AccountsCardProps = {
 };
 
 /** One owner's accounts: add, edit, close, remove and pick the one to work on. */
-function AccountsCard({ owner, accounts, loadFailed, selected, onSelect, onAdd, onEdit, onRemove, onClose, onReopen, adding, children }: AccountsCardProps) {
+function AccountsCard({ owner, accounts, loadFailed, loading, selected, onSelect, onAdd, onEdit, onRemove, onClose, onReopen, adding, children }: AccountsCardProps) {
   const { t } = useTranslation();
   const { demoReadOnly, reason: disabledReason } = useDemoReadOnly();
   const [showClosed, setShowClosed] = useState(false);
@@ -835,7 +853,18 @@ function AccountsCard({ owner, accounts, loadFailed, selected, onSelect, onAdd, 
           {t("accountManagement.showClosed")}
         </label>
       )}
-      {accounts.length === 0 ? (
+      {loading && accounts.length === 0 ? (
+        <div role="status" aria-live="polite" className="text-sm text-[var(--surface-muted-color)]">
+          <span className="mb-2 block">{t("accountManagement.loadingAccounts")}</span>
+          <div
+            role="progressbar"
+            aria-label={t("accountManagement.loadingAccounts")}
+            className="relative h-1.5 w-full overflow-hidden rounded bg-[var(--surface-card-border)]"
+          >
+            <div className="absolute inset-y-0 w-1/3 animate-pulse rounded bg-[var(--surface-card-color)]" />
+          </div>
+        </div>
+      ) : accounts.length === 0 ? (
         <p className="text-sm text-[var(--surface-muted-color)]">
           {t(loadFailed ? "accountManagement.accountsUnavailable" : "accountManagement.noAccounts")}
         </p>
@@ -1224,6 +1253,7 @@ export function AccountManagement() {
         owner={data.owner}
         accounts={accounts}
         loadFailed={data.loadFailed}
+        loading={data.accountsLoading}
         selected={data.accountName}
         onSelect={(next) => {
           closeEditors();

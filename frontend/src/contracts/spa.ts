@@ -131,6 +131,8 @@ export const accountContractSchema = z
     // an account without them omits both rather than sending null.
     interest_rate: nullableString.optional(),
     interest_day: nullableString.optional(),
+    interest_tiers: nullableString.optional(),
+    interest_tier_basis: nullableString.optional(),
     provider_id: nullableString,
     closed_date: nullableString.optional(),
     balance_checked: nullableString.optional(),

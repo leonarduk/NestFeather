@@ -396,17 +396,6 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     lazyComponent: lazyPage(() => import('../pages/DataSources')),
   },
   {
-    mode: 'awscosts',
-    chatPurpose: 'Admin: AWS running costs.',
-    routeSegment: 'aws-costs',
-    section: 'support',
-    menuCategory: 'operations',
-    priority: 92,
-    defaultPath: () => '/aws-costs',
-    routePath: '/aws-costs',
-    lazyComponent: lazyPage(() => import('../pages/AwsCostsAdmin')),
-  },
-  {
     mode: 'dataexplorer',
     chatPurpose: 'Admin: browse the raw stored data.',
     routeSegment: 'data-explorer',

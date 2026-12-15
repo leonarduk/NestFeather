@@ -65,9 +65,8 @@ _update_lock = threading.Lock()
 def _ensure_admin_access(identity: str | None = Depends(get_active_user)) -> None:
     """Restrict updates to the deployment's configured owner email(s).
 
-    Same gate as ``backend/routes/aws_costs_admin.py``: pulling new code is an
-    owner action, not something every authenticated family member should be
-    able to trigger. No-ops when auth is disabled (the usual local setup).
+    Pulling new code is an owner action, not something every authenticated
+    family member should be able to trigger. No-ops when auth is disabled (the usual local setup).
     """
 
     if config.disable_auth:

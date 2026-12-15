@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#0f8a5f"/><path fill="none" stroke="#fff" stroke-linecap="round" stroke-width="28" d="M256 400 V250"/><path fill="#fff" d="M256 262 C256 186 206 140 132 136 C132 212 182 262 256 262 Z"/><path fill="#c8f2dc" d="M256 232 C256 156 306 110 380 106 C380 182 330 232 256 232 Z"/><rect width="180" height="26" x="166" y="388" fill="#fff" rx="13"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" fill="#3b2a6b"/><g transform="translate(256 256) scale(0.7936) translate(-256 -256)">
+<rect x="116" y="124" width="48" height="264" rx="24" fill="#f4f1ea"/><rect x="348" y="124" width="48" height="264" rx="24" fill="#f4f1ea"/>
+<g transform="translate(256 256) rotate(-40)">
+<path d="M0-205C86-135 96 20 0 190C-62 60-72-115 0-205Z" fill="#ffb347" stroke="#3b2a6b" stroke-width="16" stroke-linejoin="round"/>
+<path d="M0-175V245" stroke="#3b2a6b" stroke-width="16" stroke-linecap="round"/>
+<path d="M0 190V245" stroke="#ffb347" stroke-width="16" stroke-linecap="round"/>
+
+</g></g></svg>

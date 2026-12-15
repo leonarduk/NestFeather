@@ -272,6 +272,18 @@
                     "null"
                   ]
                 },
+                "interest_tiers": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "interest_tier_basis": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "provider_id": {
                   "type": [
                     "string",
@@ -764,6 +776,18 @@
                   ]
                 },
                 "interest_day": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "interest_tiers": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "interest_tier_basis": {
                   "type": [
                     "string",
                     "null"
