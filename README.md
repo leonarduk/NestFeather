@@ -2,6 +2,15 @@
 
 # NestFeather
 
+<p align="center">
+  <a href="https://github.com/leonarduk/NestFeather/releases/latest"><img src="https://img.shields.io/github/v/release/leonarduk/NestFeather?label=Download%20for%20Windows&style=for-the-badge" alt="Download NestFeather for Windows, latest release"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/leonarduk/NestFeather/releases/latest"><b>Download the latest Windows installer</b></a><br>
+  On the release page, pick the installer named <code>NestFeather-&lt;version&gt;-x64.exe</code>.
+</p>
+
 A personal, local-first investment tracker for UK households: ISAs, SIPPs and general accounts, pensions, cash, tax allowances and retirement planning, in one place. It runs on your own machine against your own data. It is a portfolio project, not a product or a service.
 
 [![CI](https://github.com/leonarduk/NestFeather/actions/workflows/ci.yml/badge.svg)](https://github.com/leonarduk/NestFeather/actions/workflows/ci.yml)
