@@ -30,6 +30,18 @@ def load_script_module(module_name: str, file_name: str) -> ModuleType:
     return module
 
 
+@pytest.fixture(autouse=True)
+def recorded_sleeps(monkeypatch: pytest.MonkeyPatch) -> list[float]:
+    """Skip the real retry backoff (2+4+8+16 s per outage test) but record it.
+
+    Without this each outage test spent ~30 s asleep in review_common's retry
+    loop. The delays are still recorded so tests can assert the schedule.
+    """
+    sleeps: list[float] = []
+    monkeypatch.setattr(review_common.time, "sleep", sleeps.append)
+    return sleeps
+
+
 class FakeResponse:
     def __init__(self, payload: dict | bytes, raw: bool = False) -> None:
         self._payload = payload if raw else json.dumps(payload).encode()
@@ -574,6 +586,7 @@ class TestFilterBinaryFiles:
 
 def test_claude_raises_provider_outage_on_500(
     monkeypatch: pytest.MonkeyPatch,
+    recorded_sleeps: list[float],
 ) -> None:
     """Claude wrapper's own main() doesn't catch ProviderOutageError."""
     module = load_script_module("claude_review_500", "claude_review.py")
@@ -588,6 +601,7 @@ def test_claude_raises_provider_outage_on_500(
     )
     with pytest.raises(ProviderOutageError):
         module.main()
+    assert recorded_sleeps == [2, 4, 8, 16]
 
 
 def test_gpt_handles_500_as_soft_skip(

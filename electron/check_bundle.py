@@ -6,7 +6,7 @@ electron/smoke_test.mjs (wired into build.mjs):
 
     python electron/check_bundle.py
 
-Fails (exit 1) when either fault from nestfeather-advanced#878 is present:
+Fails (exit 1) when any fault from nestfeather-advanced#878 is present:
 
 1. A module of the backend package is missing from the exe. Every module
    found by walking backend/ (a junction into the sibling nestfeather repo)
@@ -16,6 +16,9 @@ Fails (exit 1) when either fault from nestfeather-advanced#878 is present:
 2. dist/nestfeather-backend holds files a running backend writes (bot runs,
    logs, caches). electron-builder.yml copies that directory into the
    installer as-is, so anything there ships to every user.
+3. The bundled seed data (_internal/data) holds accounts/ or demo saved
+   queries, which electron/main.js would copy into every fresh install
+   (a release must start with an empty portfolio; see seed_data.py).
 """
 
 from __future__ import annotations
@@ -24,6 +27,9 @@ import os
 import sys
 from importlib import metadata
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from seed_data import DEMO_ENV_VAR, demo_data_requested, forbidden_seed_entries  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DIST_DIR = REPO_ROOT / "dist" / "nestfeather-backend"
@@ -117,6 +123,18 @@ def main() -> int:
             print(f"  {rel}")
     else:
         print("[check-bundle] No runtime output in the build directory.")
+
+    seeded = forbidden_seed_entries(DIST_DIR / "_internal" / "data", include_demo=demo_data_requested())
+    if seeded:
+        failed = True
+        print(
+            "[check-bundle] FAIL: the bundled seed data holds accounts/demo entries that "
+            f"every fresh install would start with (set {DEMO_ENV_VAR}=1 only for a demo build):"
+        )
+        for rel in seeded:
+            print(f"  _internal/data/{rel}")
+    else:
+        print("[check-bundle] Bundled seed data has no accounts or demo entries.")
 
     return 1 if failed else 0
 

@@ -75,3 +75,73 @@ def test_import_probe_fails_with_the_traceback(tmp_path):
     result = _run_probe(tmp_path, "import not_a_real_dependency_xyz\n")
     assert result.returncode != 0
     assert "not_a_real_dependency_xyz" in result.stderr
+
+
+def _load_seed_data():
+    spec = importlib.util.spec_from_file_location("seed_data", ELECTRON / "seed_data.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _make_data(root: Path) -> Path:
+    for rel in (
+        "accounts/demo/isa.json",
+        "accounts/alice/brokerage.json",
+        "queries/demo-slug.json",
+        "instruments/L/LSE/X.json",
+        "reference/cash_rates.json",
+        "events.json",
+    ):
+        f = root / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text("{}")
+    return root
+
+
+def test_seed_data_excludes_accounts_by_default(tmp_path):
+    seed = _load_seed_data()
+    data = _make_data(tmp_path / "data")
+    dests = {(Path(s).name, d) for s, d in seed.seed_data_files(data)}
+    assert ("X.json", "data/instruments/L/LSE") in dests
+    assert ("cash_rates.json", "data/reference") in dests
+    assert ("events.json", "data") in dests
+    assert not any(d.startswith(("data/accounts", "data/queries")) for _, d in dests)
+
+
+def test_seed_data_includes_demo_on_opt_in(tmp_path):
+    seed = _load_seed_data()
+    data = _make_data(tmp_path / "data")
+    dests = {d for _, d in seed.seed_data_files(data, include_demo=True)}
+    assert "data/accounts/demo" in dests and "data/accounts/alice" in dests
+
+
+def test_demo_data_requested_reads_env_flag():
+    seed = _load_seed_data()
+    assert not seed.demo_data_requested({})
+    assert not seed.demo_data_requested({seed.DEMO_ENV_VAR: "0"})
+    assert seed.demo_data_requested({seed.DEMO_ENV_VAR: "1"})
+
+
+def test_forbidden_seed_entries_flags_accounts_but_allows_empty_placeholder(tmp_path):
+    seed = _load_seed_data()
+    bundled = tmp_path / "data"
+    (bundled / "accounts").mkdir(parents=True)
+    (bundled / "accounts" / ".gitkeep").write_text("")
+    assert seed.forbidden_seed_entries(bundled) == []
+    (bundled / "accounts" / "demo").mkdir()
+    assert seed.forbidden_seed_entries(bundled) == []  # empty owner folder holds nothing
+    (bundled / "accounts" / "demo" / "isa.json").write_text("{}")
+    (bundled / "queries").mkdir()
+    (bundled / "queries" / "demo-slug.json").write_text("{}")
+    found = seed.forbidden_seed_entries(bundled)
+    assert "accounts/demo/isa.json" in found and "queries/demo-slug.json" in found
+    assert seed.forbidden_seed_entries(bundled, include_demo=True) == []
+
+
+def test_real_repo_seed_has_no_accounts_by_default():
+    seed = _load_seed_data()
+    data = Path(__file__).resolve().parents[1] / "data"
+    files = seed.seed_data_files(data)
+    assert files, "expected reference data to be bundled"
+    assert not [d for _, d in files if d.startswith(("data/accounts", "data/queries"))]

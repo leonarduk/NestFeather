@@ -66,14 +66,16 @@ Publishing fails if GitHub holds no sha256 digest for an attached asset, because
 a stale same-size copy would then pass the check. Pass `--allow-unverified` to
 accept a name-and-size check for those assets (a warning names them).
 
-The installer bundles `config.yaml` and `data/` from the repo root, so build
+The installer bundles `config.yaml` and `data/` (minus `accounts/` and `queries/`, unless demo is opted in) from the repo root, so build
 from a clean checkout.
 
 ## Using your own data
 
 By default the app keeps its data in `data/` under its Electron user-data folder
-(`%APPDATA%\NestFeather`), seeded with demo data on
-first run. A machine that already ran the app under its old name (nestfeather) keeps using
+(`%APPDATA%\NestFeather`), seeded on first run with reference data only and an
+empty portfolio (no accounts). Existing installs keep their folder untouched.
+To build a demo package that also bundles `data/accounts`, set
+`NESTFEATHER_BUNDLE_DEMO_DATA=1` before `node electron/build.mjs`. A machine that already ran the app under its old name (nestfeather) keeps using
 its existing `%APPDATA%\nestfeather-desktop` (or `%APPDATA%\nestfeather`) folder, so
 no data moves; see `user_data.js`. To use another folder, such as an `nestfeather-data` checkout, create
 `settings.json` in that user-data folder:

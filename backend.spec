@@ -24,6 +24,7 @@ from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 # the two can't silently drift apart (nestfeather-advanced#71).
 sys.path.insert(0, os.path.join(SPECPATH, "electron"))
 from boto_services import NEEDED_BOTO_SERVICES  # noqa: E402
+from seed_data import DEMO_ENV_VAR, demo_data_requested, seed_data_files  # noqa: E402
 
 BLOCK_CIPHER = None
 
@@ -52,11 +53,13 @@ datas = [
     (os.path.join(_REPO_ROOT, "config.yaml"), "."),
     # backend/common/instruments.py's _resolve_instruments_dir() falls
     # back to Path(__file__).resolve().parents[2] / "data" / "instruments"
-    # when config.data_root/instruments is absent (e.g. before any S3
-    # sync/local data has been set up). Ship the same bundled default data
-    # the dev checkout has, at the equivalent bundle-relative location, so
-    # a fresh install has working demo data instead of an empty portfolio.
-    (os.path.join(_REPO_ROOT, "data"), "data"),
+    # when config.data_root/instruments is absent. Ship the reference data
+    # (instruments, prices, reference rates, ...) at the equivalent
+    # bundle-relative location. electron/main.js copies this folder into a
+    # fresh install's user data, so it must NOT hold accounts or demo
+    # owners: a release starts with an empty portfolio. Set
+    # NESTFEATHER_BUNDLE_DEMO_DATA=1 to bundle the demo accounts too.
+    *seed_data_files(os.path.join(_REPO_ROOT, "data"), include_demo=demo_data_requested()),
 ]
 datas += collect_data_files("nestfeather_advanced")
 

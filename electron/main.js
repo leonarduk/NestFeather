@@ -122,6 +122,10 @@ function seedExternalDataIfMissing(backendDir) {
   } else {
     mkdirSync(target, { recursive: true });
   }
+  // Releases bundle no accounts (see electron/seed_data.py): make sure the
+  // folder exists so a fresh install starts as an empty portfolio. Only runs
+  // on first seed; an existing folder returned early above and is untouched.
+  mkdirSync(path.join(target, 'accounts'), { recursive: true });
 }
 
 function distDir() {
